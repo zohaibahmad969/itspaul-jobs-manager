@@ -1,13 +1,143 @@
-.acf-field-post-object .acf-label,
-.acf-field-user .acf-label,
-.acf-field-select .acf-label{
+/* ======= SIDEBAR (Menu) ======= */
+#adminmenu,
+#adminmenu .wp-submenu,
+#adminmenuback,
+#adminmenuwrap,
+#adminmenu .wp-submenu  {
+  background-color: #89cff0 !important; /* Light Blue */
+}
+
+/* Menu Items Hover & Active States */
+#adminmenu li.menu-top:hover,
+#adminmenu li.opensub > a.menu-top,
+#adminmenu .wp-has-current-submenu a.wp-has-current-submenu,
+#adminmenu .wp-submenu a:hover,
+#adminmenu li>a.menu-top:focus,
+#adminmenu .wp-submenu a:focus{
+  background-color: #73bce0 !important; /* Slightly darker blue on hover */
+  color: #000000 !important;
+}
+
+
+/* Menu Items - Text & Icons */
+#adminmenu a.menu-top,
+#adminmenu .wp-submenu a,
+#adminmenu .wp-has-current-submenu a.wp-has-current-submenu,
+#adminmenu .wp-submenu a,
+#adminmenu div.wp-menu-image:before{
+  color: #000000 !important; 
+}
+
+
+/* Active Menu Highlight */
+#adminmenu .wp-has-current-submenu a.wp-has-current-submenu,
+#adminmenu li.current a.menu-top {
+  background-color: #6bb2d9 !important;
+  color: #000 !important;
+}
+
+/* ======= TOP BAR (Admin Bar) ======= */
+#wpadminbar {
+  background-color: #89cff0 !important;
+  color: #000000 !important;
+}
+
+/* Top bar links and icons */
+#wpadminbar a,
+#wpadminbar .ab-item,
+#wpadminbar .ab-label {
+  color: #000000 !important;
+}
+
+#wpadminbar .ab-item:hover,
+#wpadminbar .ab-item:focus,
+#wpadminbar .ab-item:active {
+  background-color: #73bce0 !important;
+  color: #000 !important;
+}
+
+.widefat tfoot tr td, .widefat tfoot tr th, .widefat thead tr td, .widefat thead tr th ,
+.widefat td, .widefat th {
+    color: #000000!important;
+	padding: 4px 10px;
+	font-weight: 600;
+}
+.actions.bulkactions,
+#wp-admin-bar-new-content{
+	display: none!important;
+}
+
+/* ======= MISC ======= */
+/* Update notification badges */
+#adminmenu .awaiting-mod,
+#adminmenu .update-plugins {
+  background-color: #000 !important;
+  color: #89cff0 !important;
+}
+
+
+/* Dashboard screen links, etc. */
+.wrap h1,
+.wrap a,
+.wrap h2,
+.wrap p {
+  color: #000000 !important;
+}
+
+#collapse-menu button{
+  color: #5b5b5b !important;
+}
+.toplevel_page_file-menu ul .wp-first-item{
+	display: none;
+}
+#wpadminbar.mobile .quicklinks .ab-icon:before, #wpadminbar.mobile .quicklinks .ab-item:before {
+    color: black;
+}
+
+
+.select2-container--default .select2-results__option[aria-disabled=true] {
+    color: red!important;
+}
+
+
+/* General border for all ACF fields */
+.acf-postbox,
+.acf-fields > .acf-field,
+body.wp-admin .acf-field[data-width]+.acf-field[data-width],
+body.wp-admin .acf-fields > .acf-field.acf-field.-c0,
+.acf-fields > .acf-field.acf-field.-r0,
+.acf-fields.-border,
+.acf-repeater>table,
+.acf-repeater .acf-row-handle.order+td,
+.acf-table>tbody>tr>td,
+.acf-table>thead>tr>th{
+    border-color: black !important;
+	border-collapse: collapse;
+	border-width: 2px!important;
+}
+body.wp-admin .acf-fields > .acf-field.acf-field.-r0{
+	border-top-width: 0px!important;
+}
+body.wp-admin .acf-fields > .acf-field.acf-field.-c0{
+	border-left-width: 0 !important;
+}
+
+
+
+.acf-field .acf-label{
 	display: flex;
+	justify-content: space-between;
     gap: 10px;
 }
 body.user-new-php .acf-field-post-object .acf-label{
 	display: flex;
 	flex-direction: column;
     gap: 0px;
+}
+.acf-field .acf-label label,
+.acf-field .acf-label .add-new-item{
+    color: black;
+	font-weight: 600;
 }
 
 .acf-field[data-name="signature_image"]{
@@ -17,6 +147,12 @@ body.user-new-php .acf-field-post-object .acf-label{
 .post-type-job.post-new-php .acf-field[data-name="depart_time"],
 .post-type-job.post-new-php .acf-field[data-name="finish_time"]{
 	display: none;
+}
+
+.post-type-job.post-new-php .acf-field[data-name="shop_time"],
+.post-type-job.post-new-php .acf-field[data-name="start_time"],
+.post-type-job.post-new-php .acf-field[data-name="arrive_time"]{
+	width: 33.3333%!important;
 }
 
 tr.user-admin-color-wrap,
@@ -85,6 +221,279 @@ body.post-type-job .wrap .page-title-action:nth-child(2) {
 }
 
 
+body.post-type-job.edit-php .wp-list-table .row-actions,
+body.post-type-job.edit-php .wp-list-table tfoot,
+body.post-type-quote.edit-php .wp-list-table .row-actions,
+body.post-type-quote.edit-php .wp-list-table tfoot{
+	display: none!important;
+}
+
+body.post-type-job.edit-php #filter-by-date,
+body.post-type-quote.edit-php #filter-by-date{
+	display: none!important;
+}
+
+#minor-publishing-actions,
+.misc-pub-section.misc-pub-post-status,
+.misc-pub-section.misc-pub-visibility,
+.misc-pub-section.curtime.misc-pub-curtime{
+	display: none;
+}
+
+.acf-repeater>.acf-actions .acf-button.acf-repeater-add-row{
+	color: white!important;	
+}
+.categorydiv div.tabs-panel{
+	max-height: max-content;
+}
+
+body.edit-php .wp-list-table tbody tr.row-selected,
+.za-table-wrapper tr.row-selected{
+    background-color: #c0efff !important;
+    box-shadow: inset 3px 0 0 #0073aa;
+}
+.za-table-wrapper td{
+	border-top: 2px solid black!important;
+	border-collapse: collapse;
+}
+.za-table-wrapper td:first-child{
+	border-left: 2px solid black!important;
+}
+.za-table-wrapper td:last-child{
+	border-right: 2px solid black!important;
+}
+.za-table-wrapper tr:last-child td{
+	border-bottom: 2px solid black!important;
+}
+body.edit-php .wp-list-table tbody tr {
+    cursor: pointer;
+}
+body.post-type-job .updates-table tbody td.check-column, 
+body.post-type-job .widefat tbody th.check-column, 
+body.post-type-job .widefat tfoot td.check-column, 
+body.post-type-job .widefat thead td.check-column,
+body.post-type-quote .updates-table tbody td.check-column, 
+body.post-type-quote .widefat tbody th.check-column, 
+body.post-type-quote .widefat tfoot td.check-column, 
+body.post-type-quote .widefat thead td.check-column{
+    display: none!important;
+}
+#the-list.ui-sortable > tr > th:first-child:after {
+    left: 0;
+    top: 6px;
+}
+
+body.post-type-job .check-column input[type="checkbox"]{
+	display: none;
+}
+
+
+
+#wpbody-content {
+    padding-bottom: 0;
+}
+#wpfooter{
+	display: none;
+}
+.wp-list-table-container{
+	max-height: 85vh;
+    overflow: auto;
+    width: 100%;
+}
+.wp-list-table-container thead,
+.za-table-wrapper thead{
+	position: sticky;
+    top: 0;
+    background: white;
+	z-index: 999;
+}
+
+.job-status-select {
+    display: none;
+    width: 120px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+}
+
+.job-status-loading {
+    color: #0073aa;
+    animation: spin 1s linear infinite;
+}
+.loader-wrapper{
+	height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.loader-wrapper .loader{
+	font-size: 60px!important;
+    width: auto!important;
+    height: auto!important;
+}
+
+.email-notification-btn{
+	background-color: #0073aa;
+    color: #fff !important;
+    padding: 4px 8px 7px;
+    border-radius: 4px;
+    display: inline-block;
+    text-align: center;
+    cursor: pointer;
+    border: 0;
+    margin-top: 5px;
+}
+
+.acf-field[data-name="is_popup_editing"]{
+	display: none!important;
+}
+
+.job-status-badge,
+.quote-status-badge{
+	color:#fff;
+	padding:0px 5px 1px;
+	border-radius:4px;
+	display:inline-block;
+	text-align:center;
+	cursor:pointer;
+	min-width: 20px;
+}
+.display-block-imp{
+	display: block!important;
+}
+body.post-type-job a.row-title{
+	text-decoration: underline;
+}
+#add-new-user{
+	display: inline-flex;
+}
+.acf-admin-page .wrap .wp-heading-inline+.page-title-action {
+    display: inline-flex!important;
+}
+body.post-type-job .subsubsub li,
+body.post-type-quote .subsubsub li{
+	display: none;
+}
+body.post-type-job .subsubsub li.all, 
+body.post-type-job .subsubsub li.trash,
+body.post-type-quote .subsubsub li.all, 
+body.post-type-quote .subsubsub li.trash{
+	display: inline-block;
+}
+
+
+
+/* Post Accordian */
+body.post-type-job.edit-php .wp-list-table.widefat.fixed.striped.table-view-list.posts{
+	display: none; /* Hide default Table, build with JS */
+	z-index: 999;
+    background-color: white;
+}
+.operator-accordion{
+	display: none; /* default hidden, show all accordians after 1 sec */
+}
+.wp-list-table-container{
+	margin-top:10px;
+}
+.operator-accordion {
+  margin-bottom: 8px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #ddd;
+}
+.operator-header {
+  cursor: pointer;
+  padding: 8px 12px;
+  font-weight: 600;
+	text-align:center;
+  background-color: #ffb186;
+  color: black;
+	font-size: 15px;
+	font-weight: 600;
+}
+.post-type-quote .operator-header {
+  background-color: #bbbbbb;
+}
+.operator-header:hover {
+  opacity: 0.9;
+}
+.operator-body {
+  display: none;
+  background: #fff;
+}
+.operator-body table.wp-list-table {
+  margin: 0;
+  border-top: 1px solid #ddd;
+}
+.operator-toggle {
+  font-size: 14px;
+  color: #555;
+}
+.column-operator{
+	display: none; /* Ass we have operator name on Accordian header */
+}
+#week-day-buttons{
+	display:flex; gap:4px; width:max-content;margin-right:20px;
+}
+
+a.orange-button,
+.orange-button{
+	background-color: orange!important;
+    border-color: orange!important;
+}
+a.grey-button,
+.grey-button{
+	background-color: grey!important;
+    border-color: grey!important;
+	color: white!important;
+}
+a.green-button,
+.green-button{
+	background-color: green!important;
+    border-color: green!important;
+	color: white!important;
+}
+body.post-type-quote .tablenav.bottom{
+	display: none!important;
+}
+
+@media (min-width: 768px){
+	body.post-type-job.edit-php .wp-list-table th.column-title{
+		width: 170px; 
+	}
+	body.post-type-job.edit-php .wp-list-table td.column-title {
+		width: 150px; 
+	}
+	body.post-type-job.edit-php .wp-list-table th.column-status,
+	body.post-type-job.edit-php .wp-list-table td.column-status,
+	body.post-type-quote.edit-php .wp-list-table th.column-status,
+	body.post-type-quote.edit-php .wp-list-table td.column-status{
+		width: 50px; 
+	}
+	body.post-type-job.edit-php .wp-list-table th.column-order_sequence,
+	body.post-type-job.edit-php .wp-list-table td.column-order_sequence,
+	body.post-type-job.edit-php .wp-list-table th.column-truck_number,
+	body.post-type-job.edit-php .wp-list-table td.column-truck_number{
+		width: 70px; 
+	} 
+	body.post-type-job.edit-php .wp-list-table th.column-start_time,
+	body.post-type-job.edit-php .wp-list-table td.column-start_time,
+	body.post-type-job.edit-php .wp-list-table th.column-arrive_time,
+	body.post-type-job.edit-php .wp-list-table td.column-arrive_time {
+		width: 60px; 
+	} 
+	body.post-type-job.edit-php .wp-list-table th.column-city,
+	body.post-type-job.edit-php .wp-list-table td.column-city {
+		width: 100px; 
+	}
+	body.post-type-job.edit-php .wp-list-table th.column-operator,
+	body.post-type-job.edit-php .wp-list-table td.column-operator,
+	body.post-type-job.edit-php .wp-list-table th.column-helper,
+	body.post-type-job.edit-php .wp-list-table td.column-helper {
+		width: 160px; 
+	}
+}
 @media (max-width: 767px){
 	.acf-postbox .acf-field{
 		width: 100%!important;
@@ -103,4 +512,56 @@ body.post-type-job .wrap .page-title-action:nth-child(2) {
 	#postbox-container-2{
 		order: 2;
 	}
+	.wrap .add-new-h2, .wrap .add-new-h2:active, .wrap .page-title-action, .wrap .page-title-action:active {
+        padding: 2px 7px!important;
+    }
+	.tablenav .view-switch, .tablenav.top .actions {
+        display: block!important;
+    }
+	.alignleft.actions.bulkactions{
+		display: none!important;
+	}
+	.search-box #post-search-input{
+		width: 70%!important;
+	}
+	#screen-meta, #screen-meta-links{
+		display: none!important;
+	}
+	body.post-type-job .updates-table tbody td.check-column, 
+	body.post-type-job .widefat tbody th.check-column, 
+	body.post-type-job .widefat tfoot td.check-column, 
+	body.post-type-job .widefat thead td.check-column {
+		display: table-cell;
+	}
+	.wp-list-table .column-status{
+		word-break: normal!important;
+		white-space: nowrap;
+		width: 35px;
+	}
+	.wp-list-table td.status.column-status::before{
+		display: none!important;
+	}
+	body.post-type-job .acf-fields > .acf-field.-c0,
+	body.post-type-job .acf-fields > .acf-field{
+		border-right: 2px solid black !important;
+	}
+	body.post-type-job.post-new .acf-fields > .acf-field[data-name="shop_time"],
+	body.post-type-job.post-new .acf-fields > .acf-field[data-name="start_time"]{
+		border-right: 0!important;
+	}
+	body.post-type-job .acf-fields > .acf-field[data-name="signature"]{
+		border-left: 0!important;
+		border-bottom: 0!important;
+	}
+	#week-day-buttons{
+		width:100%;
+		margin-right:0;
+		flex-wrap: wrap;
+	}
+}
+
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
