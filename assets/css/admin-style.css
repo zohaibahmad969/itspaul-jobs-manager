@@ -63,8 +63,16 @@
 	font-weight: 600;
 }
 .actions.bulkactions,
-#wp-admin-bar-new-content{
+#wp-admin-bar-new-content,
+#ehe-admin-cb{
 	display: none!important;
+}
+#wp-admin-bar-root-default li{
+	display: none!important;
+}
+#wp-admin-bar-root-default #wp-admin-bar-menu-toggle,
+#wp-admin-bar-root-default #wp-admin-bar-wp-logo{
+	display: block!important;
 }
 
 /* ======= MISC ======= */
@@ -296,7 +304,7 @@ body.post-type-job .check-column input[type="checkbox"]{
 	display: none;
 }
 .wp-list-table-container{
-	max-height: 85vh;
+	max-height: 76vh;
     overflow: auto;
     width: 100%;
 }
@@ -456,6 +464,21 @@ a.green-button,
 }
 body.post-type-quote .tablenav.bottom{
 	display: none!important;
+}
+.full-screen-loader{
+	position: fixed;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.2);
+    z-index: 999999;
+}
+.tablenav {
+    margin: 0!important;
+    padding-top: 0!important;
+}
+#posts-filter .search-box{
+	margin: 0!important;
 }
 
 @media (min-width: 768px){

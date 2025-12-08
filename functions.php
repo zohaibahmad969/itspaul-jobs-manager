@@ -398,7 +398,7 @@ function redirect_from_dashboard_to_jobs() {
         // }
 
         // For all users:
-        $current_date = date('Y-m-d');
+        $current_date = current_time('Y-m-d');
 
 		// Build the dynamic URL
 		$url = admin_url("edit.php?s=&post_status=all&post_type=job&action=-1&m=0&job_date={$current_date}&filter_action=Filter&paged=1&action2=-1");
@@ -414,7 +414,7 @@ add_action('trashed_post', function($post_id) {
     if (get_post_type($post_id) === 'job') {
 
         // For all users:
-        $current_date = date('Y-m-d');
+        $current_date = current_time('Y-m-d'); 
 
 		// Build the dynamic URL
 		$url = admin_url("edit.php?s=&post_status=all&post_type=job&action=-1&m=0&job_date={$current_date}&filter_action=Filter&paged=1&action2=-1");
@@ -1129,6 +1129,17 @@ function hide_acf_fields_based_on_user_roles() {
 			</style>';
     }
 	
+	// Check role
+    if ( in_array( 'viewer', $roles, true ) ) {
+        // Add custom CSS to hide ACF fields
+        echo '<style>
+				#toplevel_page_file-menu,
+				#toplevel_page_off-work{
+					display: none!important;
+				}
+			</style>';
+    }
+	
 	
     // Check role
     if ( in_array( 'customer', $roles, true ) ) {
@@ -1145,6 +1156,32 @@ function hide_acf_fields_based_on_user_roles() {
 				}
 			</style>';
     }
+	
+	// Check role
+    if ( !in_array( 'owner', $roles, true ) && !in_array( 'sales_agent', $roles, true ) && !in_array( 'admin', $roles, true ) && ( in_array( 'operator', $roles, true ) || in_array( 'helper', $roles, true ) || in_array( 'viewer', $roles, true ) ) ) {
+		// Enable click for operator to Site Address and call forman
+		echo '
+		<script>
+		jQuery(document).ready(function($){
+
+			window.setInterval(function(){
+				$(".acf-field[data-name=\'forman\'] .acf-selection, .acf-field[data-name=\'job_site_information\'] .acf-field[data-name=\'location\']").css({
+					"pointer-events": "auto"
+				});
+				$("body > .select2-container--open").hide();
+			}, 100);
+
+			$(".acf-field[data-name=\'job_site_information\'] .acf-field[data-name=\'location\']").click(function(){
+				let locationVal = $(this).find("input[type=text]").val();
+				let map_link = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(locationVal);
+				window.open(map_link, "_blank");
+			});
+
+		});
+		</script>';
+	}
+
+
 	
 	if ( ! in_array('administrator', $roles, true) ) {
         // Add custom CSS to hide ACF fields
@@ -1401,7 +1438,6 @@ function job_fields_readonly($field) {
 		'description',
 		'unit',
 		'price',
-		'shop_time',
 		'at_shop',
 		'start_time'
     );
@@ -1466,27 +1502,38 @@ add_action('admin_head', 'job_fields_readonly_js');
  * Auto refresh Job edit screen every 5 minutes -> starts
 ****************************************************************/
 
-function auto_refresh_job_edit_screen() {
-    global $post;
+function auto_refresh_job_pages() {
+    global $typenow, $post;
 
-    // Check if it's a 'job' post type
-    if ($post && $post->post_type === 'job') {
-        ?>
-        <script type="text/javascript">
-            (function() {
-                // 5 minutes = 300000 milliseconds
-                const refreshInterval = 300000;
+    // Check post type in both edit & listing screens
+    $current_post_type = $typenow;
 
-                setTimeout(() => {
-                    console.log("Auto-refreshing Job edit page...");
-                    location.reload();
-                }, refreshInterval);
-            })();
-        </script>
-        <?php
+    if (!$current_post_type && isset($post->post_type)) {
+        $current_post_type = $post->post_type;
     }
+
+    // Only output script for 'job' post type
+    if ($current_post_type !== 'job') {
+        return;
+    }
+    ?>
+
+    <script type="text/javascript">
+        (function () {
+            const refreshInterval = 300000; // 5 minutes
+
+            setTimeout(() => {
+                console.log("Auto-refreshing Job admin page...");
+                location.reload();
+            }, refreshInterval);
+        })();
+    </script>
+
+    <?php
 }
-add_action('admin_footer-post.php', 'auto_refresh_job_edit_screen' );
+add_action('admin_footer-post.php', 'auto_refresh_job_pages');
+add_action('admin_footer-edit.php', 'auto_refresh_job_pages');
+
 
 /****************************************************************
  * Auto refresh Job edit screen every 5 minutes -> ends
@@ -2072,7 +2119,7 @@ add_action('restrict_manage_posts', function ($post_type) {
 		}
 	}
 	?>
-	<div style="margin-bottom:5px;">
+	<div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap;">
 		<button type="button" class="button show-all-accordians">Collapse All</button>
 		<button type="button" class="button hide-all-accordians">Minimize All</button>
 	</div>
@@ -2372,7 +2419,7 @@ function send_emails_to_users_on_job_post_publish_update($post_id) {
  			$job_link = get_signle_sign_on_link_for_post($customer->ID, $post_id);
 				
 			if ( 
-// 					! get_post_meta($post_id, '_job_complete_customer_signed_pdf_email_sent', true) &&
+					! get_post_meta($post_id, '_job_complete_customer_signed_pdf_email_sent', true) &&
 					get_field('customer_acknowledgement_email_pdf_copy_to_customer', $post_id) == true
 				) {
 
@@ -2382,7 +2429,7 @@ function send_emails_to_users_on_job_post_publish_update($post_id) {
 						$job_order_path = $pdf_data['path']; // For attachment
 						$subject = "Acknowledgement Received - Job Completed";
 						$message = "
-							<p>Dear {$customer_name},</p>
+							<p>Hello {$customer_name},</p>
 							<p>Thank you for confirming the completion of your job: {$job_title}.</p> 
 							<p>Your acknowledgement has been successfully recorded. Please find attached the signed acknowledgement PDF for your records.</p>
 							<p>We appreciate your trust in {$company_name} and look forward to serving you again.</p>

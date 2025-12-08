@@ -151,10 +151,10 @@ function generate_quote_pdf($post_id) {
 				<td>
 					<table cellspacing="0" cellpadding="3" style="width:100%;border:1px solid black;">
 						<tr>
-							<td style="background-color: black;color: white;padding:3px;font-size:8px;"><b>Quantity</b></td>
-							<td style="background-color: black;color: white;padding:3px;font-size:8px;"><b>Description</b></td>
-							<td style="background-color: black;color: white;text-align:right;padding:3px;font-size:8px;"><b>Unit</b></td>
-							<td style="background-color: black;color: white;text-align:right;padding:3px;font-size:8px;"><b>Price</b></td>
+							<td style="background-color: black;color: white;padding:3px;font-size:8px;width:10%;"><b>Quantity</b></td>
+							<td style="background-color: black;color: white;padding:3px;font-size:8px;width:66%;"><b>Description</b></td>
+							<td style="background-color: black;color: white;text-align:right;padding:3px;font-size:8px;width:12%;"><b>Unit</b></td>
+							<td style="background-color: black;color: white;text-align:right;padding:3px;font-size:8px;width:12%;"><b>Price</b></td>
 						</tr>';
 					$scope_of_work = 'scope_of_work'; // ACF repeater field name
 					$total_price = 0;

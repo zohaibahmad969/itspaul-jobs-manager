@@ -956,9 +956,9 @@ function send_emails_to_users_on_quote_post_publish_update($post_id) {
 				$quote_order_path = $pdf_data['path']; // For attachment
 				$subject = "Quote Details";
 				$message = "
-					<p>Dear {$customer_name},</p>
-					<p>Here is your quote details: {$quote_title}.</p> 
-					<p>We appreciate your trust in {$company_name} and look forward to serving you again.</p>
+					<p>Hello {$customer_name},</p>
+					<p>Here are the details for your quote: {$quote_title}.</p> 
+					<p>We appreciate your business and look forward to serving you.</p>
 					<p>Best regards,<br><strong>{$company_name}</strong></p>
 					<img src='{$thumb_url}' alt='Company' width='140px'>
 				";

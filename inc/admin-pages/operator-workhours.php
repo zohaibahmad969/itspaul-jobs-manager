@@ -1,26 +1,36 @@
 <?php
 
 //   // Trigger Save button for all job posts to sync hours
-// add_action('admin_init', function() {
-//     // Only run for admin users to prevent front-end execution
-//     if (!current_user_can('manage_options')) return;
+//  add_action('admin_init', function() {
+//      // Only run for admin users to prevent front-end execution
+//      if (!current_user_can('manage_options')) return;
 
-//     global $wpdb;
+//      global $wpdb;
 
 //     // Get all published job posts
-//     $job_ids = $wpdb->get_col("
-//         SELECT ID FROM {$wpdb->posts} 
-//         WHERE post_type = 'job' AND post_status = 'publish'
-//     ");
+//      $job_ids = $wpdb->get_col("
+//          SELECT ID FROM {$wpdb->posts} 
+//          WHERE post_type = 'job' AND post_status = 'publish'
+//      ");
 
-//     if (!empty($job_ids)) {
-//         foreach ($job_ids as $job_id) {
-//             // Trigger your ACF save function manually
-//             do_action('acf/save_post', $job_id);
-//         }
-//     }
+//      if (!empty($job_ids)) {
+//          foreach ($job_ids as $job_id) {
+//              // Trigger your ACF save function manually
+//              do_action('acf/save_post', $job_id);
+// 		 }
+//      }
 
-// });
+//  });
+
+//add_action('admin_init', function() {
+//    global $wpdb;
+
+//    $table_name = $wpdb->prefix . 'user_workhours';
+
+//    // Delete all rows
+//    $wpdb->query("DELETE FROM {$table_name}");
+//});
+
 
 /**********************************************************************
  * Create user_workhours table -> starts
@@ -201,74 +211,30 @@ function render_work_hours_page() {
 		}
 	}
 
-
-    // --- Handle Add Overtime ---
-    if (isset($_POST['add_overtime_id'])) {
-        $id = intval($_POST['add_overtime_id']);
-        $operator_id = intval($_POST['operator_id']);
-        $overtime_hours = floatval($_POST['overtime_hours']);
-
-        $wpdb->query($wpdb->prepare(
+	// Handle Hours
+	if(isset($_POST['set_employee_work_hours'])){
+		$id                            = intval($_POST['row_id']);
+		$operator_id                   = intval($_POST['operator_id']);
+		$regular_work_hours_adjustment = isset($_POST['regular_work_hours_adjustment']) ? floatval($_POST['regular_work_hours_adjustment']) : 0;
+		$shift_premium_hours           = isset($_POST['shift_premium_hours']) ? floatval($_POST['shift_premium_hours']) : 0;
+		$overtime_hours                = isset($_POST['overtime_hours']) ? floatval($_POST['overtime_hours']) : 0;
+		$double_time_hours             = isset($_POST['double_time_hours']) ? floatval($_POST['double_time_hours']) : 0;
+		
+		$wpdb->query($wpdb->prepare(
            "UPDATE {$table_name} 
-            SET overtime_hours = overtime_hours + %f
+            SET 
+				regular_work_hours_adjustment = regular_work_hours_adjustment + %f,
+				shift_premium_hours = shift_premium_hours + %f,
+				overtime_hours = overtime_hours + %f,
+				double_time_hours = double_time_hours + %f
             WHERE id = %d",
-            $overtime_hours, $id
+            $regular_work_hours_adjustment, $shift_premium_hours, $overtime_hours, $double_time_hours, $id
         ));
 
        $full_name = get_field('full_name', 'user_' . $operator_id);
-       echo '<div class="notice notice-success is-dismissible"><p>Added ' . esc_html($overtime_hours) . ' hours overtime for operator: ' . esc_html($full_name) . '</p></div>';
-    }
+       echo '<div class="notice notice-success is-dismissible"><p>Hours added for operator: ' . esc_html($full_name) . '</p></div>';
+	}
 	
-	// --- Handle Add Shift Premium Hours ---
-    if (isset($_POST['add_shift_premium_hours_id'])) {
-        $id = intval($_POST['add_shift_premium_hours_id']);
-        $operator_id = intval($_POST['operator_id']);
-        $shift_premium_hours = floatval($_POST['shift_premium_hours']);
-
-        $wpdb->query($wpdb->prepare(
-            "UPDATE {$table_name} 
-             SET shift_premium_hours = shift_premium_hours + %f
-             WHERE id = %d",
-             $shift_premium_hours, $id
-        ));
-
-        $full_name = get_field('full_name', 'user_' . $operator_id);
-        echo '<div class="notice notice-success is-dismissible"><p>Added ' . esc_html($shift_premium_hours) . ' shift premium hours for operator: ' . esc_html($full_name) . '</p></div>';
-    }
-	
-	// --- Handle Add Double Time Hours ---
-    if (isset($_POST['add_double_time_hours_id'])) {
-        $id = intval($_POST['add_double_time_hours_id']);
-        $operator_id = intval($_POST['operator_id']);
-        $double_time_hours = floatval($_POST['double_time_hours']);
-
-        $wpdb->query($wpdb->prepare(
-            "UPDATE {$table_name} 
-             SET double_time_hours = double_time_hours + %f
-             WHERE id = %d",
-             $double_time_hours, $id
-        ));
-
-        $full_name = get_field('full_name', 'user_' . $operator_id);
-        echo '<div class="notice notice-success is-dismissible"><p>Added ' . esc_html($double_time_hours) . ' double time hours for operator: ' . esc_html($full_name) . '</p></div>';
-    }
-	
-	// --- Handle Add Regular Work Hours ---
-    if (isset($_POST['add_regular_work_hours_adjustment_id'])) {
-        $id = intval($_POST['add_regular_work_hours_adjustment_id']);
-        $operator_id = intval($_POST['operator_id']);
-        $regular_work_hours_adjustment = floatval($_POST['regular_work_hours_adjustment']);
-
-        $wpdb->query($wpdb->prepare(
-            "UPDATE {$table_name} 
-             SET regular_work_hours_adjustment = regular_work_hours_adjustment + %f
-             WHERE id = %d",
-             $regular_work_hours_adjustment, $id
-        ));
-
-        $full_name = get_field('full_name', 'user_' . $operator_id);
-        echo '<div class="notice notice-success is-dismissible"><p>Added ' . esc_html($regular_work_hours_adjustment) . ' regular work hours for operator: ' . esc_html($full_name) . '</p></div>';
-    }
 	
 	
 	
@@ -306,7 +272,7 @@ function render_work_hours_page() {
         );
     }
 
-	$current_date = date('Y-m-d');
+	$current_date = current_time('Y-m-d');
 	?>
     <div class="wrap">
 		<h1 style="display: inline-block;">Work Hours</h1>
@@ -397,11 +363,11 @@ function render_work_hours_page() {
 		if ($view_mode === 'day') {
 			echo '
 				<th style="width: 100px;">Regular</th>
-				<th style="width: 100px;">Overtime</th>
 				<th style="width: 100px;">Shift Premium</th>
+				<th style="width: 100px;">Overtime</th>
 				<th style="width: 100px;">Double Time</th>
 				<th style="width: 100px;">Total Hours</th>
-				<th style="width: 250px;">Actions</th>';
+				<th style="width: 300px;">Actions</th>';
 		} else {
 			foreach ($days as $day) {
 				echo '<th>' . esc_html($day['label']) . ' (<small>' . esc_html($day['date']) . '</small>)</th>';
@@ -426,17 +392,22 @@ function render_work_hours_page() {
 
 				return strcasecmp($a_name, $b_name); // case-insensitive alphabetical sort
 			});
-			
+			echo $_POST['row_user_id'];
 			foreach ($results as $row) {
 				$user = get_user_by('id', $row->user_id);
 				$full_name = get_field('full_name', 'user_' . $row->user_id);
 				$operator_name = !empty($full_name) ? $full_name : ($user ? $user->display_name : $row->user_id);
 
-				echo '<tr>';
+				echo '<tr id="'.$row->user_id.'" class="' . ( isset($_POST['row_user_id']) && $_POST['row_user_id'] === $row->user_id ? 'row-selected' : '' ) . '">';
+
 				echo '<td style="width: 150px;">' . esc_html($operator_name) . '</td>';
-				echo '<td style="width: 100px;">' . esc_html(number_format($row->work_hours + $row->regular_work_hours_adjustment, 2) ?? 0) . ' hrs</td>';
-				echo '<td style="width: 100px;">' . esc_html($row->overtime_hours ?? 0) . ' hrs</td>';
+				$reg_hours = $row->work_hours + $row->regular_work_hours_adjustment;
+				if($row->lunch_deducted){
+					$reg_hours -= 0.5; //deduct 30 minutes for lunch
+				}
+				echo '<td style="width: 100px;">' . esc_html(number_format($reg_hours, 2) ?? 0) . ' hrs</td>';
 				echo '<td style="width: 100px;">' . esc_html($row->shift_premium_hours) . ' hrs</td>';
+				echo '<td style="width: 100px;">' . esc_html($row->overtime_hours ?? 0) . ' hrs</td>';
 				echo '<td style="width: 100px;">' . esc_html($row->double_time_hours) . ' hrs</td>';
 				$total_hours = $row->work_hours 
 				+ ($row->regular_work_hours_adjustment ?? 0) 
@@ -448,13 +419,15 @@ function render_work_hours_page() {
 				}
 
 				echo '<td style="width: 100px;">' . esc_html(number_format($total_hours, 2)) . ' hrs</td>';
-				echo '<td style="min-width: 250px;">
+				echo '<td style="min-width: 300px;">
 						<form method="post" style="display:inline-flex;margin:3px 0;" onsubmit="return confirm(\'Are you sure you want to delete this entry?\');">
+							<input type="hidden" name="row_user_id" value="' . esc_attr($row->user_id) . '">
 							<input type="hidden" name="delete_hours_id" value="' . $row->id . '">
 							<button type="submit" class="button" style="background: #d63638;color: white;border: 1px solid #d63638;">Delete</button>
 						</form>
 					  <form method="post" style="display:inline-flex;margin:3px 0;">
 						<input type="hidden" name="' . ($row->lunch_deducted ? 'remove_lunch_id' : 'deduct_lunch_id') . '" value="' . esc_attr($row->id) . '">
+						<input type="hidden" name="row_user_id" value="' . esc_attr($row->user_id) . '">
 						<input type="hidden" name="operator_id" value="' . esc_attr($row->user_id) . '">
 						<button type="submit" class="button ' . ($row->lunch_deducted ? 'button-secondary' : 'button-primary') . '">'
 							. ($row->lunch_deducted ? 'Remove Lunch' : 'Deduct Lunch') .
@@ -462,6 +435,7 @@ function render_work_hours_page() {
 					</form>
 					<form method="post" style="display:inline-flex;margin:3px 0;">
 						<input type="hidden" name="' . ($row->meal_allowance ? 'remove_meal_allowance' : 'add_meal_allowance') . '" value="' . esc_attr($row->id) . '">
+						<input type="hidden" name="row_user_id" value="' . esc_attr($row->user_id) . '">
 						<input type="hidden" name="operator_id" value="' . esc_attr($row->user_id) . '">
 						<button type="submit" class="button ' . ($row->meal_allowance ? 'button-secondary' : 'button-primary') . '">'
 							. ($row->meal_allowance ? 'Remove Meal' : 'Add Meal') .
@@ -469,29 +443,15 @@ function render_work_hours_page() {
 					</form>
 					<button type="button" class="button button-secondary show-add-hours-forms" style="display:inline-flex;margin:3px 0;">Set Hours</button>
 					<div style="display: none;" class="add-hours-forms">
-						<form method="post" style="display:flex;margin:3px 0;">
-							<input type="hidden" name="add_overtime_id" value="' . $row->id . '">
+						<form method="post" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0;">
+							<input type="hidden" name="row_user_id" value="' . esc_attr($row->user_id) . '">
+							<input type="hidden" name="row_id" value="' . $row->id . '">
 							<input type="hidden" name="operator_id" value="' . $row->user_id . '">
-							<input type="number" name="overtime_hours" step="0.25" placeholder="Hours" style="width:90px;">
-							<button type="submit" class="button">Set Overtime</button>
-						</form>
-						<form method="post" style="display:flex;margin:3px 0;">
-							<input type="hidden" name="add_shift_premium_hours_id" value="' . $row->id . '">
-							<input type="hidden" name="operator_id" value="' . $row->user_id . '">
-							<input type="number" name="shift_premium_hours" step="0.25" placeholder="Hours" style="width:90px;">
-							<button type="submit" class="button">Set Shift Premium Hrs</button>
-						</form>
-						<form method="post" style="display:flex;margin:3px 0;">
-							<input type="hidden" name="add_double_time_hours_id" value="' . $row->id . '">
-							<input type="hidden" name="operator_id" value="' . $row->user_id . '">
-							<input type="number" name="double_time_hours" step="0.25" placeholder="Hours" style="width:90px;">
-							<button type="submit" class="button">Set Double Time Hrs</button>
-						</form>
-						<form method="post" style="display:flex;margin:3px 0;">
-							<input type="hidden" name="add_regular_work_hours_adjustment_id" value="' . $row->id . '">
-							<input type="hidden" name="operator_id" value="' . $row->user_id . '">
-							<input type="number" name="regular_work_hours_adjustment" step="0.25" placeholder="Hours" style="width:90px;">
-							<button type="submit" class="button">Set Regular Work Hrs</button>
+							<input type="number" name="regular_work_hours_adjustment" step="0.25" placeholder="Regular Hours" style="width:100%;">
+							<input type="number" name="shift_premium_hours" step="0.25" placeholder="Shift Premium Hours" style="width:100%;">
+							<input type="number" name="overtime_hours" step="0.25" placeholder="Overtime Hours" style="width:100%;">
+							<input type="number" name="double_time_hours" step="0.25" placeholder="Double Time Hours" style="width:100%;">
+							<button type="submit" name="set_employee_work_hours" class="button" style="width:100%;">Set Hours</button>
 						</form>
 					</div>
 				</td>';
@@ -541,6 +501,7 @@ function render_work_hours_page() {
 				$weekly_total_overtime_hours = 0;
 				$weekly_total_shift_premium_hours = 0;
 				$weekly_total_double_time_hours = 0;
+				$weekly_meal_allowance = 0;
 				$weekly_total_hours = 0;
 
 				for ($i = 0; $i < 7; $i++) {
@@ -551,6 +512,9 @@ function render_work_hours_page() {
 
 					// Safe fields
 					$regular_hours  = $row ? ($row->work_hours + ($row->regular_work_hours_adjustment ?? 0)) : 0;
+					if($row->lunch_deducted){
+						$regular_hours -= 0.5; //deduct 30 minutes for lunch
+					}
 					$overtime_hours = $row->overtime_hours ?? 0;
 					$shift_premium_hours = $row->shift_premium_hours ?? 0;
 					$double_time_hours = $row->double_time_hours ?? 0;
@@ -583,8 +547,8 @@ function render_work_hours_page() {
 
 					echo '<td>
 						<span style="color: #5f5f5f;">Regular: '.esc_html(number_format($regular_hours, 2)).'</span><br>
-						<span style="color: #5f5f5f;">Overtime: '.esc_html(number_format($overtime_hours, 2)).'</span><br>
 						<span style="color: #5f5f5f;">Shift Premium: '.esc_html(number_format($shift_premium_hours, 2)).'</span><br>
+						<span style="color: #5f5f5f;">Overtime: '.esc_html(number_format($overtime_hours, 2)).'</span><br>
 						<span style="color: #5f5f5f;">Double Time: '.esc_html(number_format($double_time_hours, 2)).'</span><br>
 						<span style="color: #5f5f5f;">Lunch Deducted: '.esc_html($lunch_deducted).'</span><br>
 						<span style="color: #5f5f5f;">Meal Allowance: '.esc_html($meal_allowance).'</span><br>
@@ -593,8 +557,8 @@ function render_work_hours_page() {
 				}
 					echo '<td>
 						<span style="color: #5f5f5f;">Regular: '.esc_html(number_format($weekly_total_regular_hours, 2)).'</span><br>
-						<span style="color: #5f5f5f;">Overtime: '.esc_html(number_format($weekly_total_overtime_hours, 2)).'</span><br>
 						<span style="color: #5f5f5f;">Shift Premium: '.esc_html(number_format($weekly_total_shift_premium_hours, 2)).'</span><br>
+						<span style="color: #5f5f5f;">Overtime: '.esc_html(number_format($weekly_total_overtime_hours, 2)).'</span><br>
 						<span style="color: #5f5f5f;">Double Time: '.esc_html(number_format($weekly_total_double_time_hours, 2)).'</span><br>
 						<br>
 						<span style="color: #5f5f5f;">Meal Allowance: '.esc_html($weekly_meal_allowance).'</span><br>
@@ -616,7 +580,7 @@ function render_work_hours_page() {
     <script>
 	jQuery(document).ready(function($){
 		// --- Server today ---
-		const serverToday = new Date("<?php echo date('Y-m-d'); ?>T00:00:00"); // use server date
+		const serverToday = new Date("<?php echo current_time('Y-m-d'); ?>T00:00:00"); // use server date
 
 		// --- Day View ---
 		const dayInput = $('#job_date');
@@ -860,7 +824,7 @@ function calculate_operator_work_hours($post_id) {
 			$last_finish_time = $post_data[count($post_data)-1]['finish_time'];
 			
 			// If First Shop Time or Last Finish Time is empty, stop the iteration for this user
-			if (empty($first_shop_time) && empty($last_finish_time)) {
+			if (empty($first_shop_time) || empty($last_finish_time)) {
 				continue;
 			}
 
@@ -943,7 +907,7 @@ function calculate_operator_work_hours($post_id) {
 			$last_finish_time = $post_data[count($post_data)-1]['finish_time'];
 			
 			// If First Shop Time and Last Finish Time is empty, stop the iteration for this user
-			if (empty($first_shop_time) && empty($last_finish_time)) {
+			if (empty($first_shop_time) || empty($last_finish_time)) {
 				continue;
 			}
 

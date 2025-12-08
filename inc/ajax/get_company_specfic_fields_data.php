@@ -34,7 +34,7 @@ function get_company_specfic_fields_data() {
 		//
 		//  Get users of the company
 		//  
-		$today = date('Y-m-d');
+		$today = current_time('Y-m-d'); 
 		// Use job Date as today if provided
 		if (!empty($job_date)) {
 			// Convert JS format (e.g. 20251029) to Y-m-d
@@ -56,20 +56,38 @@ function get_company_specfic_fields_data() {
             ],
         ]);
         foreach ($users as $user) {
-			$full_name = function_exists('get_field') ? get_field('full_name', 'user_' . $user->ID) : '';
-            $name = !empty($full_name) ? $full_name : $user->display_name;
-			
-			$start = get_user_meta($user->ID, 'offWork_start_date', true);
-            $end   = get_user_meta($user->ID, 'offWork_end_date', true);
-			$status = ($start && $end && $today >= $start && $today <= $end) ? 'Off Work' : 'Available';
-			
-            $operators[] = [
-                'id'   => $user->ID,
-                'text' => $name,
-				'truck_number' => get_field( 'truck_number' , 'user_'.$user->ID),
+
+			$user_id = $user->ID;
+
+			// Name
+			$full_name = function_exists('get_field') ? get_field('full_name', "user_{$user_id}") : '';
+			$name      = $full_name ?: $user->display_name;
+
+			// Get work hours (off work) entries
+			$entries = get_user_meta($user_id, 'offWork_entries', true);
+			$status  = 'Available';
+
+			if (!empty($entries) && is_array($entries)) {
+
+				foreach ($entries as $entry) {
+					$start = $entry['start'] ?? '';
+					$end   = $entry['end'] ?? '';
+
+					if ($start && $end && $today >= $start && $today <= $end) {
+						$status = 'Off Work';
+						break; // no need to check more
+					}
+				}
+			}
+
+			// Build response array
+			$operators[] = [
+				'id'           => $user_id,
+				'text'         => $name,
+				'truck_number' => function_exists('get_field') ? get_field('truck_number', "user_{$user_id}") : '',
 				'status'       => $status,
-            ];
-        }
+			];
+		}
 		
 		
 		// Get customers of the selected company

@@ -75,9 +75,9 @@ jQuery(document).ready(function ($) {
 		const depart = $(this).val();
 		const finishInput = $(".acf-field[data-name='finish_time'] input");
 
-		if (finishInput.val().trim() === "") {
+// 		if (finishInput.val().trim() === "") {
 			finishInput.val(depart);
-		}
+// 		}
 	});
 
 	
@@ -260,7 +260,13 @@ jQuery(document).ready(function ($) {
 				post_id: acf.get('post_id'),
 				job_date: job_date,
 			},
+			beforeSend: function() {
+                const $loader = $('<div class="loader-wrapper full-screen-loader" style="min-height: 300px;"><span class="loader job-status-loading dashicons dashicons-update spin"></span></div>');
+   	 			$('body.post-type-job.post-php').append($loader);
+            },
 			success: function (response) {
+				
+				$(".full-screen-loader").remove();
 				
 				if (refresh_all_fields === true) {
 					// Clear and show loading in all dropdowns
@@ -500,6 +506,20 @@ jQuery(document).ready(function ($) {
 								let selected = savedformans.includes(String(item)) ? ' selected="selected"' : '';
 								$formans.append('<option value="' + item + '"' + selected + '>' + item + '</option>');
 							});
+					
+							$(document).on("click", ".select2-selection__choice .acf-selection", function(e){
+								e.preventDefault();
+								e.stopPropagation();
+
+								let text = $(this).text();   // example: Chris (343-961-6015)
+
+								// extract phone number inside parentheses
+								let number = text.match(/\(([^)]+)\)/)[1];  
+								// result → 343-961-6015
+
+								window.location.href = "tel:" + number;
+							});
+
 						} else {
 							$formans.append('<option value="">No formans found</option>');
 						}
@@ -781,10 +801,11 @@ jQuery(document).ready(function ($) {
 						body.post-type-job .wrap .page-title-action:nth-child(2){
  							display: none!important;
  						}
-						.acf-field[data-name="operator"],  .acf-field[data-name="order_sequence"], .acf-field[data-name="helper"]{
+						.acf-field[data-name="operator"],  .acf-field[data-name="order_sequence"], .acf-field[data-name="helper"], .acf-field[data-name="at_shop"]{
 							display: block!important;
 							width: 100%!important;
 							border-left: 0!important;
+							min-height: 10px!important;
 						}
 					`;
 					iframeDoc.head.appendChild(assignStyle );
@@ -1314,7 +1335,10 @@ jQuery(document).ready(function ($) {
         break;
 
       case "customer":
-        $('tr[data-name="truck_number"]').hide()
+        $('tr[data-name="company"], tr[data-name="truck_number"], tr[data-name="customer_type"]').hide();
+		$("input#first_name").parents("tr").hide();
+		$("input#last_name").parents("tr").hide();
+		$("select#ure_select_other_roles").parents("tr").hide();
         break;
 
       default:
@@ -1341,7 +1365,8 @@ jQuery(document).ready(function ($) {
 		const role = params.get("role");
 
 		if (role) {
-		  $roleDropdown.val(role);
+		  	$roleDropdown.val(role);
+			show_hide_user_fields_based_on_role(role);
 		}
 	}
   }

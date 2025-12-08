@@ -186,7 +186,7 @@ function generate_job_pdf($job_id) {
 		<table width="100%" cellspacing="0" cellpadding="5" border="0">
 			<tr>
 				<td style="font-size:10px;">' . implode(', ', $operator_names) . '</td>
-				<td style="font-size:10px;">'.get_field( 'start_time', $job_id ).'</td>
+				<td style="font-size:10px;">'.get_field( 'shop_time', $job_id ).'</td>
 				<td style="font-size:10px;">'.get_field( 'arrive_time', $job_id ).'</td>
 				<td style="font-size:10px;">'.get_field( 'depart_time', $job_id ).'</td>
 				<td style="font-size:10px;">'.get_field( 'finish_time', $job_id ).'</td>
@@ -225,7 +225,7 @@ function generate_job_pdf($job_id) {
 				<td></td>
 			</tr>
 			<tr>
-				<td style="border-top: 1px solid black;">'.$customer_name.'</td>
+				<td style="border-top: 1px solid black;">'.get_field('customer_acknowledgement_signed_by', $job_id).'</td>
 				<td></td>
 			</tr>
 		</table>
